@@ -32,6 +32,7 @@ func main() {
 			cmd.MergeCheckCommand(),
 			cmd.Base64Command(),
 			cmd.LatencyCommand(),
+			cmd.CPUBenchmarkCommand(),
 		},
 
 		Authors: []any{"LiZeC"},
