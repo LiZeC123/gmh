@@ -3,7 +3,42 @@ GMH(GO-MY-HTTP)
 
 用GO语言实现所有需要的HTTP工具, 使用`gmh -h`查看所有支持的功能.
 
+```
+NAME:
+   gmh - All-in-one HTTP utility toolkit
 
+USAGE:
+   gmh [global options] [command [command options]]
+
+AUTHOR:
+   LiZeC
+
+COMMANDS:
+   server, s  Start an HTTP echo server
+   curl       Send HTTP requests to one or multiple URLs
+   dns        Perform DNS lookup
+   tcping     Probe TCP port connectivity
+   uuid       Generate a UUID
+   json       Validate and format JSON
+   mem        Perform a memory stability test
+   strcnt     Count string length, English and non-English characters
+   spf        Split input from stdin into multiple files by line count
+   unique     Remove duplicates lines from Stdin
+   strlist    Build a string list with specified separator and wrapping characters
+   replace    Replace all occurrences of OLD with NEW in input
+   case       Convert variable names between different case styles
+   test       Run all tests with the `go-my-test:` tag.
+   time       Time and timestamp conversion tool
+   mck        Check if local git branches are merged into master
+   base64     Base64 encode or decode data
+   latency    Measure HTTP latency (connection and request duration)
+   cpu        Benchmark CPU throughput (single-core and multi-core)
+   png        embed/extract custom chunks in PNG files
+   help, h    Shows a list of commands or help for one command
+
+GLOBAL OPTIONS:
+   --help, -h  show help
+```
 
 
 启动Shell补全

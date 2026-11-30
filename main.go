@@ -33,6 +33,7 @@ func main() {
 			cmd.Base64Command(),
 			cmd.LatencyCommand(),
 			cmd.CPUBenchmarkCommand(),
+			cmd.PngCommand(),
 		},
 
 		Authors: []any{"LiZeC"},
