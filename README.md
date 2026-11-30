@@ -3,7 +3,8 @@ GMH(GO-MY-HTTP)
 
 用GO语言实现所有需要的HTTP工具, 使用`gmh -h`查看所有支持的功能.
 
-```
+<!-- BEGIN USAGE -->
+```text
 NAME:
    gmh - All-in-one HTTP utility toolkit
 
@@ -30,7 +31,7 @@ COMMANDS:
    test       Run all tests with the `go-my-test:` tag.
    time       Time and timestamp conversion tool
    mck        Check if local git branches are merged into master
-   base64     Base64 encode or decode data
+   codec      Convert data between raw, base64 (b64), and hex formats
    latency    Measure HTTP latency (connection and request duration)
    cpu        Benchmark CPU throughput (single-core and multi-core)
    png        embed/extract custom chunks in PNG files
@@ -39,7 +40,7 @@ COMMANDS:
 GLOBAL OPTIONS:
    --help, -h  show help
 ```
-
+<!-- END USAGE -->
 
 启动Shell补全
 -------------
