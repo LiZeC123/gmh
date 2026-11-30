@@ -30,7 +30,7 @@ func main() {
 			cmd.RunTestCommand(),
 			cmd.TimeConvertCommand(),
 			cmd.MergeCheckCommand(),
-			cmd.Base64Command(),
+			cmd.CodecCommand(),
 			cmd.LatencyCommand(),
 			cmd.CPUBenchmarkCommand(),
 			cmd.PngCommand(),
