@@ -35,6 +35,7 @@ COMMANDS:
    latency    Measure HTTP latency (connection and request duration)
    cpu        Benchmark CPU throughput (single-core and multi-core)
    png        embed/extract custom chunks in PNG files
+   aes        AES-256-GCM encrypt/decrypt with PBKDF2-derived key (PEM-armored)
    help, h    Shows a list of commands or help for one command
 
 GLOBAL OPTIONS:

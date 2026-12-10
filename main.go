@@ -34,6 +34,7 @@ func main() {
 			cmd.LatencyCommand(),
 			cmd.CPUBenchmarkCommand(),
 			cmd.PngCommand(),
+			cmd.AESCommand(),
 		},
 
 		Authors: []any{"LiZeC"},
