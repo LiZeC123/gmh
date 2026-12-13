@@ -24,7 +24,8 @@ func UDPServerCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "udp",
 		Usage: "Start a UDP echo server",
-		Description: "Echo every received datagram back to its sender.\n\n" +
+		Description: "Echo every received datagram back to its sender.\n" +
+			"Each datagram is logged on a single line.\n\n" +
 			"Example:\n" +
 			"  gmh server udp -p 9000",
 		Flags: []cli.Flag{
@@ -92,13 +93,16 @@ func tuneUDPSocket(conn net.PacketConn) {
 }
 
 func printUDPDatagram(remote net.Addr, data []byte) {
-	fmt.Println("===== 接收到的 UDP 数据报 =====")
-	fmt.Printf("来源: %v\n", remote)
-	fmt.Printf("长度: %d 字节\n", len(data))
+	fmt.Println(formatUDPDatagram(remote, data))
+}
+
+// formatUDPDatagram 生成单行紧凑日志；%q 会转义换行等不可打印字符，保证每条记录只占一行。
+func formatUDPDatagram(remote net.Addr, data []byte) string {
+	preview := data
+	truncated := ""
 	if len(data) > udpPreviewBytes {
-		fmt.Printf("内容: %q ... (truncated, total %d bytes)\n", data[:udpPreviewBytes], len(data))
-	} else {
-		fmt.Printf("内容: %q\n", data)
+		preview = data[:udpPreviewBytes]
+		truncated = fmt.Sprintf(" (truncated, total %d bytes)", len(data))
 	}
-	fmt.Println("============================")
+	return fmt.Sprintf("UDP from=%v len=%d data=%q%s", remote, len(data), preview, truncated)
 }

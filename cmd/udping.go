@@ -16,8 +16,8 @@ import (
 const (
 	// 默认端口与 `gmh server udp` 保持一致，方便本机自测
 	defaultUDPingPort  = defaultPort
-	defaultUDPingCount = 4
-	defaultUDPingSize  = 16
+	defaultUDPingCount = 10
+	defaultUDPingSize  = 32
 	// UDP 载荷上限（IPv4 的 65507；同时兼容 IPv6）
 	maxUDPingPayloadSize = 65507
 )
@@ -29,10 +29,12 @@ func UDPingCommand() *cli.Command {
 		Name:  "udping",
 		Usage: "Measure UDP echo latency",
 		Description: "Send a payload to a UDP echo server and wait for the same bytes back.\n" +
+			"Payloads start with `gmh udping <probe>/<count>` when --size allows;\n" +
+			"the rest is filled with a fixed pattern.\n" +
 			"Use it with `gmh server udp`.\n\n" +
 			"Example:\n" +
 			"  gmh udping 127.0.0.1 -p 8080\n" +
-			"  gmh udping example.com -p 9000 -c 10 -s 64",
+			"  gmh udping example.com -p 9000 -c 20 -s 64",
 		Arguments: []cli.Argument{
 			&cli.StringArgs{
 				Name: "host",
@@ -114,13 +116,13 @@ func UDPing(host string, port uint16, timeout, count uint8, size uint16) error {
 	}
 
 	target := net.JoinHostPort(host, strconv.Itoa(int(port)))
-	payload := makeUDPingPayload(int(size))
 	probeTimeout := time.Duration(timeout) * time.Second
 
 	var rtts []time.Duration
 	success, fail := 0, 0
 
-	for range count {
+	for probe := 1; probe <= int(count); probe++ {
+		payload := makeUDPingPayload(int(size), probe, int(count))
 		rtt, err := doUDPingProbe(target, payload, probeTimeout)
 		if err != nil {
 			status := "No response"
@@ -188,11 +190,21 @@ func doUDPingProbe(target string, payload []byte, timeout time.Duration) (time.D
 	return rtt, nil
 }
 
-// makeUDPingPayload 生成确定性的测试载荷，便于校验回显是否完整。
-func makeUDPingPayload(size int) []byte {
+// makeUDPingPayload 生成确定性的测试载荷。
+// 空间足够时以 "gmh udping <probe>/<count>" 开头，剩余空间用固定字符填充；
+// 空间不足时整个载荷使用固定字符填充，便于识别和校验。
+func makeUDPingPayload(size, probe, count int) []byte {
 	payload := make([]byte, size)
-	for i := range payload {
-		payload[i] = byte('a' + i%26)
+	header := fmt.Sprintf("gmh udping %d/%d", probe, count)
+
+	offset := 0
+	if len(header) <= size {
+		copy(payload, header)
+		offset = len(header)
 	}
+	for i := offset; i < size; i++ {
+		payload[i] = byte('a' + (i-offset)%26)
+	}
+
 	return payload
 }

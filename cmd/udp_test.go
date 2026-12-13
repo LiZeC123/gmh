@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"net"
+	"strings"
 	"testing"
 	"time"
 )
@@ -84,7 +85,7 @@ func TestDoUDPingProbe(t *testing.T) {
 	defer stop()
 
 	for _, size := range []int{1, defaultUDPingSize, 1024, maxUDPingPayloadSize} {
-		payload := makeUDPingPayload(size)
+		payload := makeUDPingPayload(size, 1, int(defaultUDPingCount))
 		rtt, err := doUDPingProbe(addr, payload, 2*time.Second)
 		if err != nil {
 			t.Fatalf("size %d: %v", size, err)
@@ -148,16 +149,92 @@ func TestDoUDPingProbeTimeout(t *testing.T) {
 }
 
 func TestMakeUDPingPayload(t *testing.T) {
-	const size = 30
-	payload := makeUDPingPayload(size)
-	if len(payload) != size {
-		t.Fatalf("payload length = %d, want %d", len(payload), size)
+	tests := []struct {
+		name       string
+		size       int
+		probe      int
+		count      int
+		wantPrefix string
+	}{
+		{
+			name:       "header with filler",
+			size:       32,
+			probe:      1,
+			count:      10,
+			wantPrefix: "gmh udping 1/10",
+		},
+		{
+			name:       "header exactly fits",
+			size:       16,
+			probe:      10,
+			count:      10,
+			wantPrefix: "gmh udping 10/10",
+		},
+		{
+			name:       "header fills payload",
+			size:       15,
+			probe:      1,
+			count:      10,
+			wantPrefix: "gmh udping 1/10",
+		},
+		{
+			name:       "size too small",
+			size:       5,
+			probe:      1,
+			count:      10,
+			wantPrefix: "abcde",
+		},
+		{
+			name:       "header too long",
+			size:       16,
+			probe:      100,
+			count:      255,
+			wantPrefix: "abcdefghijklmnop",
+		},
 	}
-	for i, b := range payload {
-		want := byte('a' + i%26)
-		if b != want {
-			t.Fatalf("payload[%d] = %q, want %q", i, b, want)
-		}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			payload := makeUDPingPayload(tt.size, tt.probe, tt.count)
+			if len(payload) != tt.size {
+				t.Fatalf("payload length = %d, want %d", len(payload), tt.size)
+			}
+			if !bytes.HasPrefix(payload, []byte(tt.wantPrefix)) {
+				t.Fatalf("payload = %q, want prefix %q", payload, tt.wantPrefix)
+			}
+			for i := len(tt.wantPrefix); i < len(payload); i++ {
+				want := byte('a' + (i-len(tt.wantPrefix))%26)
+				if payload[i] != want {
+					t.Fatalf("payload[%d] = %q, want %q", i, payload[i], want)
+				}
+			}
+		})
+	}
+}
+
+func TestFormatUDPDatagram(t *testing.T) {
+	remote := &net.UDPAddr{IP: net.ParseIP("127.0.0.1"), Port: 1234}
+
+	line := formatUDPDatagram(remote, []byte("hello\nworld"))
+	if strings.Contains(line, "\n") {
+		t.Fatalf("compact log contains newline: %q", line)
+	}
+	if !strings.Contains(line, "from=127.0.0.1:1234") {
+		t.Fatalf("compact log missing source: %q", line)
+	}
+	if !strings.Contains(line, "len=11") {
+		t.Fatalf("compact log missing length: %q", line)
+	}
+	if !strings.Contains(line, `data="hello\nworld"`) {
+		t.Fatalf("compact log missing escaped payload: %q", line)
+	}
+
+	longLine := formatUDPDatagram(remote, bytes.Repeat([]byte("x"), udpPreviewBytes+1))
+	if !strings.Contains(longLine, "truncated") {
+		t.Fatalf("compact log missing truncation marker: %q", longLine)
+	}
+	if strings.Contains(longLine, "\n") {
+		t.Fatalf("truncated compact log contains newline: %q", longLine)
 	}
 }
 
@@ -170,12 +247,12 @@ func TestValidateUDPingOptions(t *testing.T) {
 		size    uint16
 		wantErr bool
 	}{
-		{name: "valid", port: 8080, timeout: 2, count: 4, size: 16},
-		{name: "zero port", port: 0, timeout: 2, count: 4, size: 16, wantErr: true},
-		{name: "zero timeout", port: 8080, timeout: 0, count: 4, size: 16, wantErr: true},
+		{name: "valid", port: 8080, timeout: 2, count: 10, size: 16},
+		{name: "zero port", port: 0, timeout: 2, count: 10, size: 16, wantErr: true},
+		{name: "zero timeout", port: 8080, timeout: 0, count: 10, size: 16, wantErr: true},
 		{name: "zero count", port: 8080, timeout: 2, count: 0, size: 16, wantErr: true},
-		{name: "zero size", port: 8080, timeout: 2, count: 4, size: 0, wantErr: true},
-		{name: "too large size", port: 8080, timeout: 2, count: 4, size: 65508, wantErr: true},
+		{name: "zero size", port: 8080, timeout: 2, count: 10, size: 0, wantErr: true},
+		{name: "too large size", port: 8080, timeout: 2, count: 10, size: 65508, wantErr: true},
 	}
 
 	for _, tt := range tests {
