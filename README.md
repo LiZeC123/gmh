@@ -15,10 +15,11 @@ AUTHOR:
    LiZeC
 
 COMMANDS:
-   server, s  Start an HTTP echo server
+   server, s  Start an HTTP or UDP echo server
    curl       Send HTTP requests to one or multiple URLs
    dns        Perform DNS lookup
    tcping     Probe TCP port connectivity
+   udping     Measure UDP echo latency
    uuid       Generate a UUID
    json       Validate and format JSON
    mem        Perform a memory stability test

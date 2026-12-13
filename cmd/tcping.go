@@ -3,10 +3,11 @@ package cmd
 import (
 	"context"
 	"fmt"
-	"github.com/LiZeC123/gmh/util"
 	"net"
 	"strconv"
 	"time"
+
+	"github.com/LiZeC123/gmh/util"
 
 	"github.com/urfave/cli/v3"
 )
@@ -17,7 +18,7 @@ const defaultTimeout = 2
 // 默认探测HTTPS的端口
 const defaultTcpingPort = 443
 
-func TcpingCommand() *cli.Command {
+func TCPingCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "tcping",
 		Usage: "Probe TCP port connectivity",

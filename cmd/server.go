@@ -16,7 +16,7 @@ const defaultPort = 8080
 func ServerCommand() *cli.Command {
 	return &cli.Command{
 		Name:    "server",
-		Usage:   "Start an HTTP echo server",
+		Usage:   "Start an HTTP or UDP echo server",
 		Aliases: []string{"s"},
 		Flags: []cli.Flag{
 			&cli.Uint16Flag{
@@ -25,6 +25,9 @@ func ServerCommand() *cli.Command {
 				Value:    defaultPort,
 				Required: false,
 			},
+		},
+		Commands: []*cli.Command{
+			UDPServerCommand(),
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {
 			return StartServer(c.Uint16("port"))
