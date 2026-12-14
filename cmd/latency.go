@@ -25,16 +25,16 @@ func LatencyCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "latency",
 		Usage: "Measure HTTP latency (connection and request duration)",
-		Flags: []cli.Flag{
-			&cli.StringFlag{
-				Name:     "url",
-				Aliases:  []string{"u"},
-				Required: true,
+		Arguments: []cli.Argument{
+			&cli.StringArg{
+				Name: "url",
 			},
+		},
+		Flags: []cli.Flag{
 			&cli.Uint8Flag{
 				Name:     "rounds",
 				Aliases:  []string{"r"},
-				Value:    1,
+				Value:    4,
 				Required: false,
 			},
 			&cli.Uint8Flag{
@@ -45,7 +45,7 @@ func LatencyCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, c *cli.Command) error {
-			url := c.String("url")
+			url := c.StringArg("url")
 			rounds := c.Uint8("rounds")
 			concurrency := c.Uint8("concurrency")
 
